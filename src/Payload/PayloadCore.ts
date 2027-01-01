@@ -699,7 +699,7 @@ export class PayloadCore {
             mod.EnableHQ(mod.GetHQ((PayloadState.instance.reachedCheckpointIndex) + 300), false);
             mod.EnableHQ(mod.GetHQ((PayloadState.instance.reachedCheckpointIndex) + 400), false);
 
-            void PayloadUI.updateCheckpointUI();
+            PayloadUI.showCheckpointNotification();
             PayloadCore.applyCheckpointFx();
             mod.DisplayHighlightedWorldLogMessage(
                 mod.Message(
