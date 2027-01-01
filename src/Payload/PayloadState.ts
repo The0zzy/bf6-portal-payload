@@ -65,8 +65,8 @@ export class PayloadState {
     public waypoints: PayloadWaypoint[] = [];
     public reachedWaypointIndex = 0;
     public isOvertime = false;
-    public payloadSpatials: Map<number, mod.Object> = new Map<number, mod.Object>();
-    public payloadObjectives: Map<number, mod.Object> = new Map<number, mod.Object>();
+    public payloadSpatials: Map<number, mod.SpatialObject> = new Map<number, mod.SpatialObject>();
+    public payloadObjectives: Map<number, mod.MCOM> = new Map<number, mod.MCOM>();
     public payloadVfx: Map<number, mod.VFX> = new Map<number, mod.VFX>();
     public totalDistanceInMeters = 0;
     /** Stores the current index for checkpointIndexes to identify the last reached waypoint that was a checkpoint */
@@ -78,7 +78,7 @@ export class PayloadState {
     public playersInPushProximity: Map<number, mod.Player[]> = new Map<number, mod.Player[]>();
     public payloadRotation = mod.CreateVector(0, 0, 0);
     public segmentDistance = 0;
-    public checkpointSpatials: Map<string, mod.Object> = new Map<string, mod.Object>();
+    public checkpointSpatials: Map<string, mod.SpatialObject> = new Map<string, mod.SpatialObject>();
     public checkpointObjectives: Map<string, mod.CapturePoint> = new Map<string, mod.CapturePoint>();
     public checkpointVfx: Map<string, mod.VFX> = new Map<string, mod.VFX>();
     public overtime = false;

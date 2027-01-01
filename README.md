@@ -6,6 +6,10 @@ players that push the Payload, the faster it will move. Along the way there are 
 time. Defenders can contest the payload and push it back to the last checkpoint. Attackers win by pushing the Payload to
 it's final target before the time runs out.
 
+## Package
+
+Published as `@the0zzy/bf6-mode-payload` on GitHub Packages. The package ships TypeScript sources only. The Portal bundle is built by the multimode repository, and every push to `main` publishes a new patch version.
+
 ## Maps and Weather
 
 Payload currently supports 6 maps with some of them even supporting a random winter theme:

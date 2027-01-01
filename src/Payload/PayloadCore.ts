@@ -213,7 +213,7 @@ export class PayloadCore {
                     spawnPos,
                     spawnRot,
                     config.scale
-                ) as mod.Object;
+                ) as mod.SpatialObject;
                 PayloadState.instance.payloadSpatials.set(i, obj);
             }
             if (obj) {
@@ -237,7 +237,7 @@ export class PayloadCore {
                     spawnRot,
                     objectiveConfig.scale
                 );
-                PayloadState.instance.payloadObjectives.set(i, obj as mod.Object);
+                PayloadState.instance.payloadObjectives.set(i, obj as mod.MCOM);
                 // changing the owner of an mcom only seems to be possible after a short delay
                 // wait(0) delays by one tick, which seems to be enough
                 await mod.Wait(0);
@@ -392,8 +392,7 @@ export class PayloadCore {
     }
 
     private static calculatePayloadProgress(): void {
-        let traveledDistance = 0;
-        traveledDistance = PayloadState.instance.waypoints[PayloadState.instance.reachedWaypointIndex].distance;
+        let traveledDistance = PayloadState.instance.waypoints[PayloadState.instance.reachedWaypointIndex].distance;
         traveledDistance += mod.DistanceBetween(PayloadState.instance.waypoints[PayloadState.instance.reachedWaypointIndex].position, PayloadState.instance.payloadPosition);
         PayloadState.instance.progressInMeters = traveledDistance;
         PayloadState.instance.progressInPercent = (traveledDistance / PayloadState.instance.totalDistanceInMeters) * 100;
@@ -423,7 +422,7 @@ export class PayloadCore {
                     spawnRot,
                     spatialConfig.scale
                 );
-                PayloadState.instance.checkpointSpatials.set(key, obj);
+                PayloadState.instance.checkpointSpatials.set(key, obj as mod.SpatialObject);
             }
 
             for (let o = 0; o < PayloadConfig.checkpointObjectives.length; o++) {

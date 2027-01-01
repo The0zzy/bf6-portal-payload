@@ -1,9 +1,16 @@
 {
-    "name": "payload",
+    "name": "@the0zzy/bf6-mode-payload",
     "experienceName": "Payload",
     "version": "0.0.12",
     "type": "module",
     "description": "One team needs to deliver the Payload to the target while the other team must stop it or even push it back.",
+    "main": "index.ts",
+    "types": "index.ts",
+    "files": [
+        "index.ts",
+        "src/**/*.ts",
+        "src/**/*.json"
+    ],
     "engines": {
         "node": ">=23.0.0"
     },
@@ -11,16 +18,12 @@
         "init": "node scripts/init.js",
         "update": "node scripts/update.js",
         "refresh-ai": "node scripts/generate-ai-context.js",
-        "build": "bf6-portal-bundler --entrypoint ./src/index.ts --outDir ./dist",
         "export-thumbnail": "node scripts/export-thumbnail.js",
         "minify-spatials": "node scripts/minify-all-spatials.js",
-        "lint": "eslint .",
+        "typecheck": "tsc --noEmit",
+        "lint": "npm run typecheck && eslint .",
         "lint:fix": "eslint . --fix",
-        "prettier": "prettier --no-error-on-unmatched-pattern --write '**/*.{js,json,md,mjs,ts}'",
-        "deploy": "npm run build && node scripts/deploy.js --script dist/bundle.ts --strings dist/bundle.strings.json --versionBump none",
-        "deploy:patch": "npm run deploy",
-        "deploy:minor": "npm run build && node scripts/deploy.js --script dist/bundle.ts --strings dist/bundle.strings.json --versionBump minor",
-        "deploy:major": "npm run build && node scripts/deploy.js --script dist/bundle.ts --strings dist/bundle.strings.json --versionBump major"
+        "prettier": "prettier --no-error-on-unmatched-pattern --write '**/*.{js,json,md,mjs,ts}'"
     },
     "repository": {
         "type": "git",
@@ -39,14 +42,22 @@
         "url": "https://github.com/The0zzy/bf6-portal-payload/issues"
     },
     "homepage": "https://github.com/The0zzy/bf6-portal-payload#readme",
+    "publishConfig": {
+        "registry": "https://npm.pkg.github.com"
+    },
+    "peerDependencies": {
+        "bf6-portal-mod-types": "^5.2.0",
+        "bf6-portal-utils": "^10.0.0"
+    },
     "devDependencies": {
         "@bf6mods/portal": "^1.1.0",
         "@clack/prompts": "^1.3.0",
+        "@eslint/js": "^10.0.1",
         "@typescript-eslint/eslint-plugin": "^8.59.2",
         "@typescript-eslint/parser": "^8.59.2",
         "bf6-portal-bundler": "^1.4.1",
-        "bf6-portal-mod-types": "^2.3.1",
-        "bf6-portal-utils": "^9.2.0",
+        "bf6-portal-mod-types": "^5.2.0",
+        "bf6-portal-utils": "^10.0.0",
         "dotenv": "^17.4.2",
         "eslint": "^10.3.0",
         "eslint-config-prettier": "^10.1.8",
