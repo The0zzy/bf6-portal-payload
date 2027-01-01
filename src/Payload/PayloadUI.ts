@@ -508,9 +508,13 @@ export class PayloadUI {
 
     //#region One-Time Events
 
-    public static showCheckpointNotification(): void {
+    public static showCheckpointNotification(reachedIndex: number, checkpointCount: number): void {
         const notification = mod.CreateGameEventNotificationData();
-        mod.SetMessageForGameEventNotificationData(notification, mod.Message(mod.stringkeys.payload.checkpoints.message));
+        mod.SetMessageForGameEventNotificationData(
+            notification,
+            mod.Message(mod.stringkeys.payload.checkpoints.message),
+            mod.Message(mod.stringkeys.payload.state.checkpoint_reached, reachedIndex, checkpointCount)
+        );
         mod.SetIconForGameEventNotificationData(notification, mod.WorldIconImages.Flag);
         mod.SetColorForGameEventNotificationData(notification, mod.GameEventNotificationColors.Accent);
         mod.SetSizeForGameEventNotificationData(notification, mod.GameEventNotificationSizes.XLarge);

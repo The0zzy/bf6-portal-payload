@@ -699,15 +699,11 @@ export class PayloadCore {
             mod.EnableHQ(mod.GetHQ((PayloadState.instance.reachedCheckpointIndex) + 300), false);
             mod.EnableHQ(mod.GetHQ((PayloadState.instance.reachedCheckpointIndex) + 400), false);
 
-            PayloadUI.showCheckpointNotification();
-            PayloadCore.applyCheckpointFx();
-            mod.DisplayHighlightedWorldLogMessage(
-                mod.Message(
-                    mod.stringkeys.payload.state.checkpoint_reached,
-                    PayloadState.instance.reachedCheckpointIndex + 1,
-                    PayloadState.instance.checkpointIndexes.length
-                )
+            PayloadUI.showCheckpointNotification(
+                PayloadState.instance.reachedCheckpointIndex + 1,
+                PayloadState.instance.checkpointIndexes.length
             );
+            PayloadCore.applyCheckpointFx();
             PayloadState.instance.checkpointStartTime = mod.GetMatchTimeElapsed();
 
             const nextCheckpointIndex = PayloadState.instance.reachedCheckpointIndex + 1;
