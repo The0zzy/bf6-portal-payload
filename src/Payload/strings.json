@@ -5,8 +5,7 @@
     },
     "checkpoints": {
       "count": "No of Checkpoints: {}",
-      "message": "CHECKPOINT REACHED",
-      "blankmessage": ""
+      "message": "CHECKPOINT REACHED"
     },
     "status": "TrackCurrent: {} | Track: {} | Checkpoints: {}",
     "state": {

@@ -508,23 +508,18 @@ export class PayloadUI {
 
     //#region One-Time Events
 
-    public static async updateCheckpointUI(): Promise<void> {
-        const uiConfig = PayloadConfig.uiConfig;
-        mod.AddUIText('checkpointreached', mod.CreateVector(0, 100, 0), mod.CreateVector(500, 80, 0), mod.UIAnchor.TopCenter, PayloadUI.widgets.container!, true, 0, uiConfig.goldBgColour, 0.8, mod.UIBgFill.Blur, mod.Message(mod.stringkeys.payload.checkpoints.blankmessage), 52, uiConfig.goldColour, 1, mod.UIAnchor.Center);
-        const checkpointWidget = mod.FindUIWidgetWithName('checkpointreached');
-        for (let i = 0; i < 500; i += 25) {
-            mod.SetUIWidgetSize(checkpointWidget, mod.CreateVector(i, 80, 0));
-            await mod.Wait(0.033);
-        }
-        mod.SetUIWidgetSize(checkpointWidget, mod.CreateVector(500, 80, 0));
-        mod.SetUITextLabel(checkpointWidget, mod.Message(mod.stringkeys.payload.checkpoints.message));
-        await mod.Wait(6);
-        mod.SetUITextLabel(checkpointWidget, mod.Message(mod.stringkeys.payload.checkpoints.blankmessage));
-        for (let i = 500; i > 0; i -= 25) {
-            mod.SetUIWidgetSize(checkpointWidget, mod.CreateVector(i, 80, 0));
-            await mod.Wait(0.033);
-        }
-        mod.DeleteUIWidget(checkpointWidget);
+    public static showCheckpointNotification(reachedIndex: number, checkpointCount: number): void {
+        const notification = mod.CreateGameEventNotificationData();
+        mod.SetMessageForGameEventNotificationData(
+            notification,
+            mod.Message(mod.stringkeys.payload.checkpoints.message),
+            mod.Message(mod.stringkeys.payload.state.checkpoint_reached, reachedIndex, checkpointCount)
+        );
+        mod.SetIconForGameEventNotificationData(notification, mod.WorldIconImages.Flag);
+        mod.SetColorForGameEventNotificationData(notification, mod.GameEventNotificationColors.Accent);
+        mod.SetSizeForGameEventNotificationData(notification, mod.GameEventNotificationSizes.XLarge);
+        mod.SetStyleForGameEventNotificationData(notification, mod.GameEventNotificationStyles.Normal);
+        mod.SendGameEventNotification(notification);
     }
 
     public static async nukeUI(): Promise<void> {

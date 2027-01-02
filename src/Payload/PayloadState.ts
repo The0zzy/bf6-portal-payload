@@ -1,5 +1,8 @@
 import type { SpatialConfig } from './PayloadConfig.ts';
 
+/** Object types that can be passed to mod.SetObjectTransform (and are also valid mod.Object values). */
+export type TransformableObject = Extract<mod.Object, Parameters<typeof mod.SetObjectTransform>[0]>;
+
 export enum PayloadMovementState {
     IDLE,
     CONTESTED,
@@ -65,8 +68,8 @@ export class PayloadState {
     public waypoints: PayloadWaypoint[] = [];
     public reachedWaypointIndex = 0;
     public isOvertime = false;
-    public payloadSpatials: Map<number, mod.Object> = new Map<number, mod.Object>();
-    public payloadObjectives: Map<number, mod.Object> = new Map<number, mod.Object>();
+    public payloadSpatials: Map<number, TransformableObject> = new Map<number, TransformableObject>();
+    public payloadObjectives: Map<number, TransformableObject> = new Map<number, TransformableObject>();
     public payloadVfx: Map<number, mod.VFX> = new Map<number, mod.VFX>();
     public totalDistanceInMeters = 0;
     /** Stores the current index for checkpointIndexes to identify the last reached waypoint that was a checkpoint */

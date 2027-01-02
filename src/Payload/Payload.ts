@@ -39,7 +39,7 @@ export class Payload {
             // if refreshing UI/visual elements too early, they won't refresh correctly
             // TODO: find a more elegant solution than using an arbitrary timeout
             await mod.Wait(1);
-            PayloadWeather.resetWeatherVFX();
+            void PayloadWeather.resetWeatherVFX();
         });
 
         Events.OnPlayerEnterAreaTrigger.subscribe((eventPlayer: mod.Player, eventAreaTrigger: mod.AreaTrigger) => {
@@ -50,11 +50,11 @@ export class Payload {
             playerData.playArea += 1;
             const nextCheckpointAreaTriggerId = PayloadState.instance.reachedCheckpointIndex + 1 + 600;
             if (mod.Equals(mod.GetTeam(eventPlayer), mod.GetTeam(1)) && mod.GetObjId(eventAreaTrigger) > (nextCheckpointAreaTriggerId)) {
-                PayloadUI.outOfBoundsUI(eventPlayer);
+                void PayloadUI.outOfBoundsUI(eventPlayer);
             } else if (mod.Equals(mod.GetTeam(eventPlayer), mod.GetTeam(2)) && mod.GetObjId(eventAreaTrigger) < (nextCheckpointAreaTriggerId)) {
-                PayloadUI.outOfBoundsUI(eventPlayer);
+                void PayloadUI.outOfBoundsUI(eventPlayer);
             } else if (mod.GetObjId(eventAreaTrigger) >= 700 && mod.GetObjId(eventAreaTrigger) <= 800) {
-                PayloadUI.outOfBoundsUI(eventPlayer);
+                void PayloadUI.outOfBoundsUI(eventPlayer);
             } else {
                 playerData.outOfBounds = false;
             }
@@ -69,7 +69,7 @@ export class Payload {
             await mod.Wait(0.066);
             if (mod.GetSoldierState(eventPlayer, mod.SoldierStateBool.IsAlive)) {
                 if (playerData.playArea <= 0) {
-                    PayloadUI.outOfBoundsUI(eventPlayer);
+                    void PayloadUI.outOfBoundsUI(eventPlayer);
                 }
             }
         });
@@ -83,7 +83,7 @@ export class Payload {
                 PayloadCore.applyCheckpointFx();
                 PayloadCore.updatePayloadVfx(true);
             }
-            PayloadUI.DeployBoundsCheck(eventPlayer);
+            void PayloadUI.DeployBoundsCheck(eventPlayer);
         });
 
         Events.OnPlayerUndeploy.subscribe((eventPlayer: mod.Player) => {

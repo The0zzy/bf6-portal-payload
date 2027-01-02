@@ -18,7 +18,7 @@ export class PayloadWeather {
                 mod.SpawnObject(mod.RuntimeSpawn_Common.EnvironmentDecalVolume_Winter_Event, objPos, mod.CreateVector(1, 0, 0), mod.CreateVector(10000, 10000, 10000));
                 mod.SpawnObject(mod.RuntimeSpawn_Common.EnvironmentDecalVolume_Winter_Event, objPos, mod.CreateVector(0, 0, 1), mod.CreateVector(10000, 10000, 10000));
                 mod.SpawnObject(mod.RuntimeSpawn_Common.EnvironmentDecalVolume_Winter_Event, objPos, mod.CreateVector(0, 0, 0), mod.CreateVector(10000, 10000, 10000));
-                PayloadWeather.resetWeatherVFX();
+                void PayloadWeather.resetWeatherVFX();
             }
         }
     }
@@ -42,7 +42,7 @@ export class PayloadWeather {
         PayloadWeather.weatherResetOngoing = false;
         if (PayloadWeather.weatherResetInQueue) {
             PayloadWeather.weatherResetInQueue = false;
-            PayloadWeather.resetWeatherVFX();
+            void PayloadWeather.resetWeatherVFX();
         }
     }
 }

@@ -1,5 +1,5 @@
-import { PayloadConfig } from './PayloadConfig.ts';
-import { PayloadState, PayloadMovementState } from './PayloadState.ts';
+import { PayloadConfig, type ObjectiveConfig } from './PayloadConfig.ts';
+import { PayloadState, PayloadMovementState, type TransformableObject } from './PayloadState.ts';
 import { PayloadScoring } from './PayloadScoring.ts';
 import { PayloadSounds } from './PayloadSounds.ts';
 import { PayloadUI } from './PayloadUI.ts';
@@ -213,7 +213,7 @@ export class PayloadCore {
                     spawnPos,
                     spawnRot,
                     config.scale
-                ) as mod.Object;
+                ) as TransformableObject;
                 PayloadState.instance.payloadSpatials.set(i, obj);
             }
             if (obj) {
@@ -223,30 +223,34 @@ export class PayloadCore {
     }
 
     private static updatePayloadObjectives(respawn: boolean): void {
-        PayloadConfig.payloadObjectives.forEach(async (objectiveConfig, i) => {
-            const spawnPos = mod.Add(PayloadState.instance.payloadPosition, objectiveConfig.relativeOffset);
-            const spawnRot = mod.Add(PayloadState.instance.payloadRotation, objectiveConfig.rotation);
-            let obj = PayloadState.instance.payloadObjectives.get(i);
-            if (respawn) {
-                if (obj) {
-                    mod.UnspawnObject(obj);
-                }
-                obj = mod.SpawnObject(
-                    objectiveConfig.prefab,
-                    spawnPos,
-                    spawnRot,
-                    objectiveConfig.scale
-                );
-                PayloadState.instance.payloadObjectives.set(i, obj as mod.Object);
-                // changing the owner of an mcom only seems to be possible after a short delay
-                // wait(0) delays by one tick, which seems to be enough
-                await mod.Wait(0);
-                mod.SetMCOMOwner(obj as mod.MCOM, mod.GetTeam(1));
-            }
-            if (obj) {
-                mod.SetObjectTransform(obj, mod.CreateTransform(spawnPos, spawnRot));
-            }
+        PayloadConfig.payloadObjectives.forEach((objectiveConfig, i) => {
+            void PayloadCore.updatePayloadObjective(objectiveConfig, i, respawn);
         });
+    }
+
+    private static async updatePayloadObjective(objectiveConfig: ObjectiveConfig, i: number, respawn: boolean): Promise<void> {
+        const spawnPos = mod.Add(PayloadState.instance.payloadPosition, objectiveConfig.relativeOffset);
+        const spawnRot = mod.Add(PayloadState.instance.payloadRotation, objectiveConfig.rotation);
+        let obj = PayloadState.instance.payloadObjectives.get(i);
+        if (respawn) {
+            if (obj) {
+                mod.UnspawnObject(obj);
+            }
+            obj = mod.SpawnObject(
+                objectiveConfig.prefab,
+                spawnPos,
+                spawnRot,
+                objectiveConfig.scale
+            ) as TransformableObject;
+            PayloadState.instance.payloadObjectives.set(i, obj);
+            // changing the owner of an mcom only seems to be possible after a short delay
+            // wait(0) delays by one tick, which seems to be enough
+            await mod.Wait(0);
+            mod.SetMCOMOwner(obj as mod.MCOM, mod.GetTeam(1));
+        }
+        if (obj) {
+            mod.SetObjectTransform(obj, mod.CreateTransform(spawnPos, spawnRot));
+        }
     }
 
     public static updatePayloadVfx(respawn: boolean): void {
@@ -392,8 +396,7 @@ export class PayloadCore {
     }
 
     private static calculatePayloadProgress(): void {
-        let traveledDistance = 0;
-        traveledDistance = PayloadState.instance.waypoints[PayloadState.instance.reachedWaypointIndex].distance;
+        let traveledDistance = PayloadState.instance.waypoints[PayloadState.instance.reachedWaypointIndex].distance;
         traveledDistance += mod.DistanceBetween(PayloadState.instance.waypoints[PayloadState.instance.reachedWaypointIndex].position, PayloadState.instance.payloadPosition);
         PayloadState.instance.progressInMeters = traveledDistance;
         PayloadState.instance.progressInPercent = (traveledDistance / PayloadState.instance.totalDistanceInMeters) * 100;
@@ -691,20 +694,16 @@ export class PayloadCore {
         PayloadSounds.playCheckpointReachedSound();
 
         if (PayloadState.instance.reachedCheckpointIndex == PayloadState.instance.checkpointIndexes.length - 1) {
-            PayloadCore.onFinalCheckpointReached();
+            void PayloadCore.onFinalCheckpointReached();
         } else {
             mod.EnableHQ(mod.GetHQ((PayloadState.instance.reachedCheckpointIndex) + 300), false);
             mod.EnableHQ(mod.GetHQ((PayloadState.instance.reachedCheckpointIndex) + 400), false);
 
-            PayloadUI.updateCheckpointUI();
-            PayloadCore.applyCheckpointFx();
-            mod.DisplayHighlightedWorldLogMessage(
-                mod.Message(
-                    mod.stringkeys.payload.state.checkpoint_reached,
-                    PayloadState.instance.reachedCheckpointIndex + 1,
-                    PayloadState.instance.checkpointIndexes.length
-                )
+            PayloadUI.showCheckpointNotification(
+                PayloadState.instance.reachedCheckpointIndex + 1,
+                PayloadState.instance.checkpointIndexes.length
             );
+            PayloadCore.applyCheckpointFx();
             PayloadState.instance.checkpointStartTime = mod.GetMatchTimeElapsed();
 
             const nextCheckpointIndex = PayloadState.instance.reachedCheckpointIndex + 1;
