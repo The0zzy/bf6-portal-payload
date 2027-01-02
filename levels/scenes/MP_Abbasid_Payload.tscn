@@ -33,6 +33,10 @@ metadata/_edit_lock_ = true
 
 [node name="Payload" type="Node3D" parent="GameModes" unique_id=131743886]
 
+[node name="GameModeIdPayload" parent="GameModes/Payload" unique_id=1900694640 instance=ExtResource("13_23m3a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1082194, 0, -1.8739004)
+ObjId = 10001
+
 [node name="Track" type="Node3D" parent="GameModes/Payload" unique_id=268367023]
 
 [node name="Track_0" parent="GameModes/Payload/Track" unique_id=1169857174 instance=ExtResource("5_n56xi")]
@@ -614,10 +618,6 @@ height = 100.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.69048, 23.1401, 4.1679)
 ObjId = 605
 Area = NodePath("../SectorArea5")
-
-[node name="GameModeIdentifier" parent="GameModes/Payload" unique_id=1281219238 instance=ExtResource("8_v6rb8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -349.24, 110.1732, 20.8314)
-ObjId = 10001
 
 [node name="PayloadTypeIdentifier" parent="GameModes/Payload" unique_id=162804447 instance=ExtResource("8_v6rb8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -174.62, 55.0866, 10.4157)
