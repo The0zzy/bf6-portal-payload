@@ -20,6 +20,10 @@ export class Payload {
             PayloadCore.executeEveryTick();
         });
 
+        Events.OnPlayerUIButtonEvent.subscribe((player: mod.Player, widget: mod.UIWidget, event: mod.UIButtonEvent) => {
+            PayloadCore.handleUIButtonEvent(player, widget, event);
+        });
+
         Events.OngoingPlayer.subscribe((eventPlayer: mod.Player) => {
             PayloadCore.checkTeamSwitchConditions(eventPlayer);
             PayloadCore.playerEndState(eventPlayer);
@@ -28,13 +32,18 @@ export class Payload {
         Events.OnPlayerLeaveGame.subscribe((playerId: number) => {
             PayloadUI.clearPlayerUI(playerId);
             PayloadState.instance.playerData.delete(playerId);
+            if (PayloadState.instance.isPreRound) {
+                PayloadUI.updatePreRoundUI();
+                PayloadCore.checkPreRoundStartCondition();
+            }
         });
 
         Events.OnPlayerJoinGame.subscribe(async (eventPlayer: mod.Player) => {
             if (
                 !PayloadState.instance.gameOngoing ||
                 mod.GetSoldierState(eventPlayer, mod.SoldierStateBool.IsAISoldier)
-            ) return;
+            )
+                return;
 
             // if refreshing UI/visual elements too early, they won't refresh correctly
             // TODO: find a more elegant solution than using an arbitrary timeout
@@ -43,15 +52,25 @@ export class Payload {
         });
 
         Events.OnPlayerEnterAreaTrigger.subscribe((eventPlayer: mod.Player, eventAreaTrigger: mod.AreaTrigger) => {
+            if (!PayloadState.instance.gameOngoing) return;
             if (PayloadConfig.enableDebug) {
-                mod.DisplayNotificationMessage(mod.Message(mod.stringkeys.payload.debug.enterTrigger, mod.GetObjId(eventAreaTrigger)), eventPlayer);
+                mod.DisplayNotificationMessage(
+                    mod.Message(mod.stringkeys.payload.debug.enterTrigger, mod.GetObjId(eventAreaTrigger)),
+                    eventPlayer
+                );
             }
             const playerData = PayloadState.getPlayerData(eventPlayer);
             playerData.playArea += 1;
             const nextCheckpointAreaTriggerId = PayloadState.instance.reachedCheckpointIndex + 1 + 600;
-            if (mod.Equals(mod.GetTeam(eventPlayer), mod.GetTeam(1)) && mod.GetObjId(eventAreaTrigger) > (nextCheckpointAreaTriggerId)) {
+            if (
+                mod.Equals(mod.GetTeam(eventPlayer), mod.GetTeam(1)) &&
+                mod.GetObjId(eventAreaTrigger) > nextCheckpointAreaTriggerId
+            ) {
                 void PayloadUI.outOfBoundsUI(eventPlayer);
-            } else if (mod.Equals(mod.GetTeam(eventPlayer), mod.GetTeam(2)) && mod.GetObjId(eventAreaTrigger) < (nextCheckpointAreaTriggerId)) {
+            } else if (
+                mod.Equals(mod.GetTeam(eventPlayer), mod.GetTeam(2)) &&
+                mod.GetObjId(eventAreaTrigger) < nextCheckpointAreaTriggerId
+            ) {
                 void PayloadUI.outOfBoundsUI(eventPlayer);
             } else if (mod.GetObjId(eventAreaTrigger) >= 700 && mod.GetObjId(eventAreaTrigger) <= 800) {
                 void PayloadUI.outOfBoundsUI(eventPlayer);
@@ -61,9 +80,14 @@ export class Payload {
         });
 
         Events.OnPlayerExitAreaTrigger.subscribe(async (eventPlayer: mod.Player, eventAreaTrigger: mod.AreaTrigger) => {
+            if (!PayloadState.instance.gameOngoing) return;
             const playerData = PayloadState.getPlayerData(eventPlayer);
             playerData.playArea -= 1;
-            if (playerData.playArea > 0 && mod.GetObjId(eventAreaTrigger) >= 700 && mod.GetObjId(eventAreaTrigger) <= 800) {
+            if (
+                playerData.playArea > 0 &&
+                mod.GetObjId(eventAreaTrigger) >= 700 &&
+                mod.GetObjId(eventAreaTrigger) <= 800
+            ) {
                 playerData.outOfBounds = false;
             }
             await mod.Wait(0.066);
@@ -75,6 +99,10 @@ export class Payload {
         });
 
         Events.OnPlayerDeployed.subscribe((eventPlayer: mod.Player) => {
+            if (PayloadState.instance.isPreRound) {
+                PayloadUI.setupPreRoundUI(eventPlayer);
+                return;
+            }
             const data = PayloadState.getPlayerData(eventPlayer);
             mod.SkipManDown(eventPlayer, false);
             if (!data.hasDeployed && !mod.GetSoldierState(eventPlayer, mod.SoldierStateBool.IsAISoldier)) {

@@ -1,5 +1,6 @@
 export interface SpatialConfig {
-    prefab: mod.RuntimeSpawn_Common | mod.RuntimeSpawn_Abbasid | mod.RuntimeSpawn_Tungsten | mod.RuntimeSpawn_Subsurface;
+    prefab:
+        mod.RuntimeSpawn_Common | mod.RuntimeSpawn_Abbasid | mod.RuntimeSpawn_Tungsten | mod.RuntimeSpawn_Subsurface;
     relativeOffset: mod.Vector;
     scale: mod.Vector;
     rotation: mod.Vector;
@@ -45,24 +46,27 @@ export interface UIConfig {
 
 export class PayloadConfig {
     /** Whether team switching is enabled */
-    public static readonly enableTeamSwitch = true;
+    public static readonly enableTeamSwitch = false;
+
+    /** Whether competitive rules are enabled */
+    public static readonly enableCompetitiveMode = true;
 
     /** Identifiers for payload spatial objects (IDs determine the type of payload object spawned) */
     public static readonly payloadSpatialIdentifiers: number[] = [5000, 5001, 5002];
 
-    /** Maximum duration of the game mode in seconds 
-     * Note: The game should end when the payload reaches the end of the track, 
+    /** Maximum duration of the game mode in seconds
+     * Note: The game should end when the payload reaches the end of the track,
      * but this serves as a safety net to prevent excessively long games in case of issues
-    */
+     */
     public static readonly maxGameModeTime = 60 * 60;
 
     /** Random game score to prevent default game ending behavior */
     public static readonly gameModeTargetScore = 1000;
 
-    /** Default time for each sector to reach next checkpoint in seconds 
+    /** Default time for each sector to reach next checkpoint in seconds
      * Default: 450 (7.5 minutes in seconds), can be adjusted based on the length of the track and desired pacing
-    */
-    public static readonly defaultCheckpointTime = 450;
+     */
+    public static readonly defaultCheckpointTime = 450; //450
 
     /** Whether the payload should emit sound effects when moving or pushing */
     public static readonly enablePayloadSound = true;
@@ -73,7 +77,7 @@ export class PayloadConfig {
     /** The speed of the payload mapped to the team ID */
     public static readonly payloadSpeed: Map<number, PayloadSpeedConfig> = new Map([
         [1, { meterPerSecond: 1.05, meterPerSecondPerPlayer: 0.25 }],
-        [2, { meterPerSecond: 0.45, meterPerSecondPerPlayer: 0.0 }]
+        [2, { meterPerSecond: 0.45, meterPerSecondPerPlayer: 0.0 }],
     ]);
 
     /** Score awarded per second of pushing the payload */
@@ -94,13 +98,16 @@ export class PayloadConfig {
     /** Grace period for out-of-bounds players in seconds */
     public static readonly oobGracePeriod = 5;
 
+    /** Cancelable ready-check countdown before the match start countdown */
+    public static readonly preRoundCountdownDurationSeconds = 5;
+
     /** Configuration for objectives that should be spawned at around the payload position */
     public static readonly payloadObjectives: ObjectiveConfig[] = [
         {
             prefab: mod.RuntimeSpawn_Common.MCOM,
             relativeOffset: mod.CreateVector(0, 0.7, 0),
             scale: mod.CreateVector(1, 1, 1),
-            rotation: mod.CreateVector(0, 0, 0)
+            rotation: mod.CreateVector(0, 0, 0),
         },
     ];
 
@@ -113,7 +120,7 @@ export class PayloadConfig {
             rotation: mod.CreateVector(0, 0, 0),
             color1: mod.CreateVector(1, 1, 1),
             color2: mod.CreateVector(1, 1, 1),
-            speed: 1
+            speed: 1,
         },
     ];
 
@@ -126,7 +133,7 @@ export class PayloadConfig {
             prefab: mod.RuntimeSpawn_Common.CapturePoint,
             relativeOffset: mod.CreateVector(0, -5.8, 0),
             scale: mod.CreateVector(1, 1, 1),
-            rotation: mod.CreateVector(0, 0, 0)
+            rotation: mod.CreateVector(0, 0, 0),
         },
     ];
 
@@ -139,7 +146,7 @@ export class PayloadConfig {
             rotation: mod.CreateVector(0, 0, 0),
             color1: mod.CreateVector(1, 1, 0), // yellow for upcoming checkpoints
             color2: mod.CreateVector(0, 1, 0), // green for reached checkpoints
-            speed: 1
+            speed: 1,
         },
     ];
 

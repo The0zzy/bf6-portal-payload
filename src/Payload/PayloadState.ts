@@ -8,7 +8,7 @@ export enum PayloadMovementState {
     CONTESTED,
     ADVANCING,
     LOCKED,
-    PUSHING_BACK
+    PUSHING_BACK,
 }
 
 export interface PayloadWaypoint {
@@ -35,7 +35,9 @@ export interface PlayerUIData {
     oobTimer: number;
 }
 
-export interface PlayerData extends PlayerScoring, PlayerUIData { }
+export interface PlayerData extends PlayerScoring, PlayerUIData {
+    isReady: boolean;
+}
 
 export class PayloadPlayerData implements PlayerData {
     public kills = 0;
@@ -49,8 +51,9 @@ export class PayloadPlayerData implements PlayerData {
     public playArea = 0;
     public outOfBounds = false;
     public oobTimer = 0;
+    public isReady = false;
 
-    constructor() { }
+    constructor() {}
 }
 
 export class PayloadState {
@@ -86,11 +89,15 @@ export class PayloadState {
     public checkpointVfx: Map<string, mod.VFX> = new Map<string, mod.VFX>();
     public overtime = false;
     public gameOngoing = false;
+    public isPreRound = false;
+    public preRoundCountdownActive = false;
+    public preRoundCountdownRemaining = 0;
+    public preRoundCountdownToken = 0;
     public payloadSpatialsConfig: SpatialConfig[] = [];
     public progressBarFlashAlpha = 1;
     public weatherReset: boolean = false;
 
-    private constructor() { }
+    private constructor() {}
 
     public static getPlayerData(player: mod.Player | number): PlayerData {
         const playerId = typeof player === 'number' ? player : mod.GetObjId(player);
@@ -100,4 +107,3 @@ export class PayloadState {
         return PayloadState.instance.playerData.get(playerId)!;
     }
 }
-
